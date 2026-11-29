@@ -8,7 +8,8 @@ const listados = {
     { link: "https://naoxink.github.io/mibiblioteca/", desc: "Mi biblioteca" },
     { link: "https://naoxink.github.io/comidas/", desc: "Comidas: reviews personales de restaurantes" },
     { link: "https://naoxink.github.io/ChaJi/", desc: "ChaJi: mis catas de té y mi inventario" },
-    { link: "https://naoxink.github.io/tarotdailycard/", desc: "Carta del tarot diaria", fav: true }
+    { link: "https://naoxink.github.io/tarotdailycard/", desc: "Carta del tarot diaria", fav: true },
+    { link: "https://nickerwer.github.io/CoreList/", desc: "Listado de cositas varias", tags: [{ name: "Nickerwer", color: "#dd0000" }]
   ]
 };
 
