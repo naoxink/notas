@@ -12,7 +12,8 @@ const github = {
     { link: "https://descuentos-nxk.vercel.app", desc: "Calculadora de descuentos a precios" },
     { link: "https://naoxink.github.io/yearpercent", desc: "Porcentaje pasado del año actual" },
     { link: "https://naoxink.github.io/dinferno", desc: "Progreso de la lectura de la Divina comedia" },
-    { link: "https://naoxink.github.io/peaktime", desc: "Progreso de tiempo hasta horas curiosas" }
+    { link: "https://naoxink.github.io/peaktime", desc: "Progreso de tiempo hasta horas curiosas" },
+    { link: "https://naoxink.github.io/fichajes", desc: "Gestión de fichajes laborales", fav: true }
   ]
 };
 
