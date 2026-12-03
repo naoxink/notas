@@ -256,7 +256,7 @@ function renderIndex(container, data) {
 }
 
 // ---------- Estado de URLs (url-checker) ----------
-const URL_CHECKER_API = 'https://url-checker-livid.vercel.app/';
+const URL_CHECKER_API = 'https://url-checker-livid.vercel.app/api/check';
 const URL_CHECK_TTL = 10 * 60 * 1000;   // reutilizar resultado 10 min
 const URL_CHECK_TIMEOUT = 10000;        // 10 s
 
@@ -264,14 +264,18 @@ const urlStatusCache = new Map();       // url -> { state, status, ts }
 const urlStatusPending = new Map();     // url -> Promise
 
 // Interpreta la respuesta de la API de forma tolerante.
-// state: 'up' | 'down' | 'unknown'
-function parseUrlCheck(data, httpOk) {
-  if (!httpOk) return { state: 'unknown', status: null };
-  const status = data?.status ?? data?.statusCode ?? data?.code ?? null;
-  let up = data?.ok ?? data?.up ?? data?.alive ?? null;
-  if (up === null && typeof status === 'number') up = status >= 200 && status < 400;
-  if (up === null) return { state: 'unknown', status };
-  return { state: up ? 'up' : 'down', status };
+// state: 'up' | 'down' | 'blocked' | 'unknown'
+function parseUrlCheck(data) {
+  // Respuestas de error de la propia API (400, 401...) no traen `ok`
+  if (!data || typeof data.ok !== 'boolean') return { state: 'unknown' };
+
+  const { status = null, error = null, responseTimeMs = null } = data;
+  let state;
+  if (data.ok) state = 'up';
+  else if ([401, 403, 429].includes(status)) state = 'blocked'; // el servidor responde pero rechaza al bot
+  else state = 'down';
+
+  return { state, status, error, ms: responseTimeMs };
 }
 
 function checkUrlStatus(url) {
@@ -286,7 +290,7 @@ function checkUrlStatus(url) {
     .then(async (r) => {
       let data = null;
       try { data = await r.json(); } catch (e) {}
-      return parseUrlCheck(data, r.ok);
+      return parseUrlCheck(data);
     })
     .catch(() => ({ state: 'unknown', status: null }))
     .then((res) => {
@@ -302,9 +306,17 @@ function checkUrlStatus(url) {
 }
 
 function paintUrlStatus(span, res) {
-  const labels = { up: 'Funcionando', down: 'Caída', unknown: 'No se pudo comprobar' };
+  const labels = {
+    up: 'Funcionando',
+    down: 'Caída',
+    blocked: 'Responde, pero bloquea la comprobación',
+    unknown: 'No se pudo comprobar'
+  };
   span.className = 'url-status url-status-' + res.state;
-  span.title = labels[res.state] + (res.status ? ` (${res.status})` : '');
+  span.title = labels[res.state]
+    + (res.status ? ` (${res.status})` : '')
+    + (res.error ? ` · ${res.error}` : '')
+    + (res.ms ? ` · ${res.ms} ms` : '');
 }
 
 function createUrlStatus(url) {

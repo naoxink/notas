@@ -251,3 +251,5 @@ select option:checked {
 .url-status-unknown  { color: #dd9c3a; opacity: .7; }
 
 @keyframes nx-pulse { 50% { opacity: .15; } }
+.url-status-blocked,
+.url-status-unknown { color: #dd9c3a; opacity: .7; }
