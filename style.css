@@ -238,3 +238,16 @@ select option:checked {
         width: 100%;
     }
 }
+
+.url-status {
+    margin-left: 6px;
+    font-size: 0.7em;
+    vertical-align: middle;
+    cursor: help;
+}
+.url-status-checking { color: #9aa0a6; opacity: .5; animation: nx-pulse 1s ease-in-out infinite; }
+.url-status-up       { color: #91ff00; opacity: .6; }
+.url-status-down     { color: #ff5f5f; opacity: 1; }
+.url-status-unknown  { color: #dd9c3a; opacity: .7; }
+
+@keyframes nx-pulse { 50% { opacity: .15; } }

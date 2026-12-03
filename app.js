@@ -255,6 +255,77 @@ function renderIndex(container, data) {
   container.appendChild(idx); */
 }
 
+// ---------- Estado de URLs (url-checker) ----------
+const URL_CHECKER_API = 'https://url-checker-livid.vercel.app/';
+const URL_CHECK_TTL = 10 * 60 * 1000;   // reutilizar resultado 10 min
+const URL_CHECK_TIMEOUT = 10000;        // 10 s
+
+const urlStatusCache = new Map();       // url -> { state, status, ts }
+const urlStatusPending = new Map();     // url -> Promise
+
+// Interpreta la respuesta de la API de forma tolerante.
+// state: 'up' | 'down' | 'unknown'
+function parseUrlCheck(data, httpOk) {
+  if (!httpOk) return { state: 'unknown', status: null };
+  const status = data?.status ?? data?.statusCode ?? data?.code ?? null;
+  let up = data?.ok ?? data?.up ?? data?.alive ?? null;
+  if (up === null && typeof status === 'number') up = status >= 200 && status < 400;
+  if (up === null) return { state: 'unknown', status };
+  return { state: up ? 'up' : 'down', status };
+}
+
+function checkUrlStatus(url) {
+  const cached = urlStatusCache.get(url);
+  if (cached && Date.now() - cached.ts < URL_CHECK_TTL) return Promise.resolve(cached);
+  if (urlStatusPending.has(url)) return urlStatusPending.get(url);
+
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), URL_CHECK_TIMEOUT);
+
+  const p = fetch(`${URL_CHECKER_API}?url=${encodeURIComponent(url)}`, { signal: ctrl.signal })
+    .then(async (r) => {
+      let data = null;
+      try { data = await r.json(); } catch (e) {}
+      return parseUrlCheck(data, r.ok);
+    })
+    .catch(() => ({ state: 'unknown', status: null }))
+    .then((res) => {
+      clearTimeout(timer);
+      const result = { ...res, ts: Date.now() };
+      urlStatusCache.set(url, result);
+      urlStatusPending.delete(url);
+      return result;
+    });
+
+  urlStatusPending.set(url, p);
+  return p;
+}
+
+function paintUrlStatus(span, res) {
+  const labels = { up: 'Funcionando', down: 'Caída', unknown: 'No se pudo comprobar' };
+  span.className = 'url-status url-status-' + res.state;
+  span.title = labels[res.state] + (res.status ? ` (${res.status})` : '');
+}
+
+function createUrlStatus(url) {
+  const span = el('span', { class: 'url-status url-status-checking', 'data-url': url }, '●');
+  span.title = 'Comprobando…';
+
+  const cached = urlStatusCache.get(url);
+  if (cached && Date.now() - cached.ts < URL_CHECK_TTL) {
+    paintUrlStatus(span, cached);
+    return span;
+  }
+
+  // renderAll() reconstruye el DOM, así que al terminar actualizo los spans vigentes
+  checkUrlStatus(url).then((res) => {
+    document.querySelectorAll('.url-status').forEach((s) => {
+      if (s.dataset.url === url) paintUrlStatus(s, res);
+    });
+  });
+  return span;
+}
+
 function renderSections(container, data) {
   for (const key of Object.keys(data)) {
     const cat = data[key];
@@ -276,6 +347,10 @@ function renderSections(container, data) {
           }
           const descSpan = el('span', { class: 'desc' }, item.desc);
           li.appendChild(descSpan);
+        }
+
+        if (item.checkurl) {
+          li.appendChild(createUrlStatus(item.link));
         }
 
       // Si no hay link pero sí hay fn, mostrar "desc: resultadoDeFn" (o solo resultado si no hay desc)

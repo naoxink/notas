@@ -2,9 +2,9 @@
 const anime = {
   label: "Anime",
   links: [
-    { link: "https://animeflv.or.at/", desc: "AnimeFLV", tags: [ { name: "Online", color: "#8dcfd8" } ] },
-    { link: "https://animed23.com/", desc: "AnimeD23", tags: [ { name: "Online", color: "#8dcfd8" } ] },
-    { link: "https://jkanime.net/", desc: "JKAnime", tags: [ { name: "Online", color: "#8dcfd8" } ] },
+    { link: "https://animeflv.or.at/", desc: "AnimeFLV", checkurl: true, tags: [ { name: "Online", color: "#8dcfd8" } ] },
+    { link: "https://animed23.com/", desc: "AnimeD23", checkurl: true, tags: [ { name: "Online", color: "#8dcfd8" } ] },
+    { link: "https://jkanime.net/", desc: "JKAnime", checkurl: true, tags: [ { name: "Online", color: "#8dcfd8" } ] },
     { link: "https://nyaa.si/", desc: "Nyaa", tags: [ { name: "Torrent", color: "#f95b5b" } ] }
   ]
 };
