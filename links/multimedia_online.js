@@ -2,13 +2,13 @@
 const multimedia_online = {
   label: "Multimedia online",
   links: [
-    { link: "https://fmhy.net/", desc: "freemediaheckyeah: índice de utilidades y sitios", fav: true },
-    { link: "https://jonilar.eu/visualizador", desc: "Jonilar", fav: true },
-    { link: "https://capitulosos.blogspot.com/", desc: "Capitulosos" },
-    { link: "https://privtr.ee/@cinubo", desc: "Cinubo"  },
+    { link: "https://fmhy.net/", desc: "freemediaheckyeah", fav: true, checkUrl: true },
+    { link: "https://jonilar.eu/visualizador", desc: "Jonilar", fav: true, checkUrl: true },
+    { link: "https://capitulosos.blogspot.com/", desc: "Capitulosos", checkUrl: true },
+    { link: "https://privtr.ee/@cinubo", desc: "Cinubo", checkUrl: true },
     { link: "https://pluto.tv/", desc: "PlutoTV", fav: true },
-    { link: "https://verdragonball.online/", desc: "Dragon Ball", tags: [ { color: '#8dcfd8', name: 'Ver online' } ] },
-    { link: "https://fromserie.blogspot.com/", desc: "From (origen)", tags: [ { color: '#8dcfd8', name: 'Ver online' } ] },
+    { link: "https://verdragonball.online/", desc: "Dragon Ball", tags: [ { color: '#8dcfd8', name: 'Ver online' } ], checkUrl: true },
+    { link: "https://fromserie.blogspot.com/", desc: "From (origen)", tags: [ { color: '#8dcfd8', name: 'Ver online' } ], checkUrl: true },
     { link: "https://www.tokyvideo.com/es/serie/cosas-de-casa/8", desc: "Cosas de casa", tags: [ { color: '#8dcfd8', name: 'Ver online' } ] }
   ]
 };
